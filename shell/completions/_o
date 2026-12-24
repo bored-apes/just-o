@@ -1,0 +1,9 @@
+#compdef o
+# Everything comes from `o _complete`, so new commands and workspaces show up by themselves.
+local -a rows
+rows=(${(f)"$(command o _complete "${(@)words[2,CURRENT]}" 2>/dev/null)"})
+(( $#rows )) && _describe -t commands 'o' rows
+case $words[2] in
+  zip|trash|extract|reveal|big|add|start|cd) (( CURRENT > 2 )) && _files ;;
+  *) (( $#rows )) || _files ;;
+esac
