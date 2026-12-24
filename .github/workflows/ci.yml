@@ -39,4 +39,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: shellcheck tools/*.sh && shellcheck -s bash shell/o.bash
+      - name: shellcheck, at a fixed version so results don't change by themselves
+        run: |
+          check() { docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:v0.12.0 "$@"; }
+          check tools/*.sh
+          check -s bash shell/o.bash
