@@ -3,16 +3,40 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:
   test:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: /usr/bin/python3 -m unittest discover -v tests
+
+  install:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: npm
+        run: |
+          npm install -g "./$(npm pack --silent)"
+          o version | grep npm
+          just-o calc 6*7
+          npm uninstall -g just-o
+      - name: Homebrew
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          file="$PWD/$(tools/package.sh)"
+          brew tap-new --no-git local/test
+          tools/formula.sh "$(cat VERSION)" "$(shasum -a 256 "$file" | cut -d' ' -f1)" "file://$file" \
+            > "$(brew --repository local/test)/Formula/just-o.rb"
+          brew install local/test/just-o
+          brew test local/test/just-o
+          o version | grep brew
+
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: shellcheck tools/install.sh && shellcheck -s bash shell/o.bash
+      - uses: actions/checkout@v5
+      - run: shellcheck tools/*.sh && shellcheck -s bash shell/o.bash

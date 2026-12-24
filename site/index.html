@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>just-o: open anything on your Mac from the terminal</title>
+<meta name="description" content="Type o and a few letters to open any app, file, site or project on your Mac. Free and open source. Works on top of Oh My Zsh.">
+<link rel="canonical" href="https://bored-apes.github.io/just-o/">
+<meta property="og:title" content="just-o">
+<meta property="og:description" content="Type o and a few letters. Your Mac opens it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bored-apes.github.io/just-o/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e4002b' stroke-width='8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#000,#f4f4f4);--mute:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#d4d4d4,#333);--red:#e4002b;--redtext:light-dark(#c90026,#ff5570);--term:#0b0b0b;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;font-stretch:112%;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,60px);letter-spacing:-.02em}
+h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.015em}
+h3{font-size:20px}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px}a:hover{color:var(--redtext)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+code,pre,kbd{font-family:var(--mono);font-size:.9em}
+.wrap{max-width:1240px;margin-inline:auto}
+.band{padding:clamp(48px,7vw,96px) max(5vw,18px)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;padding:14px max(5vw,18px)}
+nav b{font-weight:800;font-stretch:112%;font-size:20px;margin-right:auto}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav b a{color:inherit}
+
+.hero{padding-top:clamp(20px,4vw,48px);position:relative}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(32px,5vw,80px);align-items:center}
+.lead{font-size:clamp(18px,1.6vw,21px);margin:20px 0 32px;max-width:40ch}
+.stage{position:relative;display:grid;place-items:center;aspect-ratio:1}
+.ring{position:absolute;inset:-4%;border-radius:50%;border:clamp(54px,8.6vw,124px) solid var(--red)}
+.term{position:relative;width:min(100%,480px);background:var(--term);color:#eee;border-radius:12px;box-shadow:14px 18px 0 rgb(0 0 0/.22);overflow:hidden;font:15px/1.5 var(--mono)}
+.bar{display:flex;gap:8px;padding:13px 15px}.bar i{width:12px;height:12px;border-radius:50%;background:#444}
+.ask{display:flex;align-items:center;gap:10px;padding:2px 18px 8px}
+.ask label{color:#ff5570;font-weight:700;white-space:pre}
+.ask input{flex:1;background:none;border:0;color:#fff;font:16px var(--mono);min-height:44px;padding:0;outline:0;caret-color:#ff5570}
+.ask:focus-within{box-shadow:inset 0 -2px #ff5570}
+#hits{list-style:none;margin:0;padding:6px 8px;height:216px;overflow:hidden}
+#hits li{display:flex;gap:12px;padding:6px 10px;min-height:34px;border-radius:6px;cursor:pointer;white-space:nowrap}
+#hits li span{color:#9a9a9a;flex:0 0 82px}#hits li b{font-weight:400;overflow:hidden;text-overflow:ellipsis}
+#hits li[aria-selected=true]{background:#2a2a2a}#hits li[aria-selected=true] b{color:#fff;font-weight:700}
+#did{border-top:1px solid #2b2b2b;padding:12px 18px;color:#bdbdbd;min-height:47px;font-size:14px}
+
+.get{border-top:6px solid var(--ink);padding-top:14px}
+.tabs{display:flex;gap:4px 22px;flex-wrap:wrap}
+.tabs button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}.tabs button:focus-visible{outline:3px solid var(--red)}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;margin-top:12px;background:light-dark(#f0f0f0,#1c1c1c);padding:14px 14px 14px 18px;border-radius:8px}
+.cmd pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;padding-block:7px}
+.btn{font:600 15px Archivo,Arial,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:var(--red);color:#fff;cursor:pointer}.btn:hover{background:#bd0024}
+.note{color:var(--mute);font-size:15px;margin-top:12px}
+
+.times{margin-top:clamp(28px,4vw,48px);border-top:6px solid var(--ink)}
+.times div{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:4px 32px;padding:15px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.times code{font-size:clamp(18px,2.1vw,25px);font-weight:700}.times code i{font-style:normal;color:var(--redtext)}
+
+.red{background:var(--red);color:#fff}
+.red .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:end}
+.red p{margin-top:18px;font-size:18px}
+.lane{display:grid;gap:10px;font-weight:600}
+.lane>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:#fff;color:#000;border-radius:8px;padding:16px 20px}
+.lane .say{background:#0b0b0b;color:#fff;font:700 clamp(20px,2.6vw,30px) var(--mono)}
+.lane svg{width:34px;height:34px;display:block}
+.lane small{display:block;font-weight:400;font-size:15px;color:#444}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,5vw,72px)}
+.themes{display:grid;gap:10px;margin-top:24px}
+.themes figure{margin:0;background:var(--term);color:#eee;border-radius:8px;padding:14px 18px;font:14px/1.6 var(--mono)}
+.themes pre{margin:0;overflow-x:auto;font-size:14px}.themes figcaption{color:#a0a0a0;font:14px Archivo,Arial,sans-serif;margin-bottom:5px}
+.stack{display:grid;gap:26px;margin-top:24px}.stack p{margin-top:6px;color:var(--mute)}
+.safe{border-top:1px solid var(--line)}
+.safe .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:36px}.safe .grid p{margin-top:8px;color:var(--mute);font-size:16px}
+footer{border-top:6px solid var(--ink)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}footer a{min-height:44px;display:inline-flex;align-items:center}footer p{margin-right:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:860px){.hero .wrap,.red .wrap,.two{grid-template-columns:minmax(0,1fr)}.red .wrap{align-items:start}.stage{aspect-ratio:auto;padding:46px 0}.ring{inset:auto;width:min(112vw,640px);aspect-ratio:1;border-width:clamp(54px,17vw,110px)}.hero{overflow:clip}.safe .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.times div,.safe .grid{grid-template-columns:minmax(0,1fr)}nav a.x{display:none}.cmd{grid-template-columns:minmax(0,1fr)}.btn{justify-self:start}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><b><a href="#top">just-o</a></b><a class="x" href="#can">What it does</a><a href="#install">Install</a><a href="https://github.com/bored-apes/just-o">GitHub</a></nav>
+
+<main id="top">
+<section class="band hero"><div class="wrap">
+  <div>
+    <h1>Type o. Your Mac opens it.</h1>
+    <p class="lead">Any app, file, website or whole project, from your terminal, in a few letters. Free and open source.</p>
+    <div class="get" id="install">
+      <div class="tabs" role="tablist" aria-label="Ways to install"></div>
+      <div class="cmd" role="tabpanel" id="panel"><pre tabindex="0"><code id="cmd">brew tap bored-apes/just-o https://github.com/bored-apes/just-o
+brew install bored-apes/just-o/just-o
+o setup</code></pre><button class="btn" id="copy">Copy</button></div>
+      <p class="note">For macOS, with zsh or bash. Then open a new terminal window and type <code>o</code>.</p>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="ring" aria-hidden="true"></div>
+    <div class="term">
+      <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="ask"><label for="q">o ❯</label><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="try vsc" role="combobox" aria-expanded="true" aria-controls="hits"></div>
+      <ul id="hits" role="listbox" aria-label="Matches"></ul>
+      <div id="did" aria-live="polite">A demo with sample files. Type, then press Enter.</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="can"><div class="wrap">
+  <h2>What you type, and what happens</h2>
+  <div class="times">
+    <div><code><i>o</i> vsc</code><span>Visual Studio Code opens. Initials and half words work.</span></div>
+    <div><code><i>o</i> report.pdf in preview</code><span>That file opens in the app you name.</span></div>
+    <div><code><i>o</i> yt lofi beats</code><span>YouTube opens with your search. Add your own sites too.</span></div>
+    <div><code><i>o</i> find invoice</code><span>Finds it by name, anywhere on this Mac.</span></div>
+    <div><code><i>o</i> cd proj</code><span>Jumps to the folder. No path needed.</span></div>
+    <div><code><i>o</i> kill 3000</code><span>Stops whatever is stuck on port 3000, after asking you.</span></div>
+    <div><code><i>o</i> wifi off</code><span>Also volume, dark mode, screenshots, sleep and settings pages.</span></div>
+    <div><code><i>o</i> timer 10m tea</code><span>A notification in ten minutes.</span></div>
+  </div>
+</div></section>
+
+<section class="band red"><div class="wrap">
+  <div><h2>One word starts your whole project</h2>
+  <p>Run <code>o start shop</code> once. just-o works out how the project runs. From then on, its name is enough.</p></div>
+  <div class="lane">
+    <div class="say"><span>❯</span><span>o shop</span></div>
+    <div><svg viewBox="0 0 34 34" fill="none" stroke="#e4002b" stroke-width="4"><path d="M12 8 4 17l8 9M22 8l8 9-8 9"/></svg><span>Your editor opens the folder<small>Cursor, VS Code, Zed or Sublime Text</small></span></div>
+    <div><svg viewBox="0 0 34 34" fill="none" stroke="#e4002b" stroke-width="4"><path d="M8 5v24l20-12z"/></svg><span>The dev server starts<small>npm, pnpm, yarn, bun, make or Django</small></span></div>
+    <div><svg viewBox="0 0 34 34" fill="none" stroke="#e4002b" stroke-width="4"><path d="M4 6h26v22H4zM4 13h26"/></svg><span>Your browser tabs open when it's ready<small>The site, its GitHub page, and any you add</small></span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div><h2>Make it look like yours</h2>
+    <div class="themes" id="themes"></div>
+    <p class="note">Four of the eight themes. See them all with <code>o theme preview</code>.</p></div>
+  <div><h2>Keep your Oh My Zsh</h2>
+    <div class="stack">
+      <div><h3>Already using it?</h3><p>just-o sees it, leaves your theme and plugins alone, and adds itself on top.</p></div>
+      <div><h3>Not using it?</h3><p>just-o sets up the shell for you: better completion, shared history, prompt themes and plugins.</p></div>
+      <div><h3>Want its plugins?</h3><p>Load them by name: <code>o plugin enable omz/docker</code>. Themes too: <code>o theme set omz/agnoster</code>.</p></div>
+      <div><h3>Need something else?</h3><p><code>o new deploy</code> makes your own command. <code>o plugin add owner/name</code> brings in any zsh plugin from GitHub.</p></div>
+    </div></div>
+</div></section>
+
+<section class="band safe"><div class="wrap">
+  <h2>Careful with your Mac</h2>
+  <div class="grid">
+    <div><h3>It asks first</h3><p>Before it restarts, stops a process or empties the Trash.</p></div>
+    <div><h3>Guesses never run</h3><p>A partial match can open something. It can't run a command or a script.</p></div>
+    <div><h3>No tracking</h3><p>It goes online only for things you ask for, like opening a site or updating.</p></div>
+    <div><h3>Easy to undo</h3><p>Your shell settings are backed up first. <code>o uninstall</code> takes it out again.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band" style="padding-block:28px"><div class="wrap"><p>just-o is MIT licensed. Not affiliated with Oh My Zsh.</p><a href="https://github.com/bored-apes/just-o#readme">Guide</a><a href="https://github.com/bored-apes/just-o/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/bored-apes/just-o/issues">Report a problem</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ways={
+  Homebrew:$('cmd').textContent,
+  npm:'npm install -g just-o\no setup',
+  curl:'sh -c "$(curl -fsSL https://raw.githubusercontent.com/bored-apes/just-o/main/tools/install.sh)"'};
+const tabs=document.querySelector('.tabs');
+const pick=name=>{$('cmd').textContent=ways[name];$('copy').textContent='Copy';for(const b of tabs.children){const on=b.textContent===name;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1}};
+for(const name of Object.keys(ways)){const b=document.createElement('button');b.textContent=name;b.setAttribute('role','tab');b.setAttribute('aria-controls','panel');b.onclick=()=>pick(name);tabs.append(b)}
+tabs.onkeydown=e=>{const step={ArrowRight:1,ArrowLeft:-1}[e.key];if(!step)return;const all=[...tabs.children],b=all[(all.indexOf(document.activeElement)+step+all.length)%all.length];b.focus();b.click()};
+pick('Homebrew');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('cmd'));$('copy').textContent='Press ⌘C'}};
+
+// the demo: the same matching idea as the real command, on sample data
+const items=[['workspace','shop','starts the editor, server and tabs for shop'],['app','Visual Studio Code'],['app','Safari'],['app','Spotify'],['app','System Settings'],['app','Calendar'],['app','Notes'],['folder','portfolio','opens ~/Projects/portfolio'],['folder','Downloads','opens ~/Downloads'],['file','invoice-march.pdf','opens ~/Documents/invoice-march.pdf'],['file','holiday-photos.zip','opens ~/Downloads/holiday-photos.zip'],['shortcut','yt','opens YouTube'],['shortcut','gmail','opens Gmail'],['command','battery','78%, discharging'],['command','dark','switches between light and dark mode'],['command','ports','lists what is listening on each port']];
+const score=(q,n)=>{n=n.toLowerCase();const w=n.split(/[\s._-]+/);if(n===q)return 100;if(n.startsWith(q))return 85;if(w.includes(q))return 80;if(q.length>1&&q===w.map(x=>x[0]).join(''))return 75;if(w.some(x=>x.startsWith(q)))return 70;if(n.includes(q))return 55;let i=0;for(const c of n)if(c===q[i])i++;return q.length>2&&i===q.length?20:0};
+let sel=0,hits=[];
+const draw=()=>{const q=$('q').value.trim().toLowerCase();
+  hits=q?items.map(i=>[score(q,i[1]),i]).filter(h=>h[0]).sort((a,b)=>b[0]-a[0]).map(h=>h[1]):items.slice(0,6);
+  if(q)hits=[...hits.slice(0,4),['find','Search the entire Mac for "'+q+'"','searches every folder with Spotlight'],['web','Search the web for "'+q+'"','opens a web search']];
+  sel=Math.max(0,Math.min(sel,hits.length-1));
+  $('hits').replaceChildren(...hits.map((h,i)=>{const li=document.createElement('li'),k=document.createElement('span'),n=document.createElement('b');li.id='hit'+i;li.setAttribute('role','option');li.setAttribute('aria-selected',i===sel);k.textContent=h[0];n.textContent=h[1];li.append(k,n);li.onclick=()=>{sel=i;draw();go()};return li}));
+  $('q').setAttribute('aria-activedescendant','hit'+sel)};
+const go=()=>{const h=hits[sel];$('did').textContent='→ '+(h[2]||'opens '+h[1])};
+$('q').oninput=()=>{sel=0;draw()};
+$('q').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel+=e.key==='ArrowDown'?1:-1;draw()}else if(e.key==='Enter')go()};
+draw();
+
+// prompts as the real themes draw them: [text, colour, background]
+const themes={
+  clean:[['~/Projects/shop','#5fd7e6'],[' main','#e08be0'],['*','#e5d35a'],[' 4s','#8a8a8a'],['\n❯','#6bd968'],[' npm test']],
+  blocks:[[' shop ','#000','#6ea8ff'],[' main* ','#000','#6bd968'],[' npm test']],
+  neon:[['you','#ff5fff'],[' ~/Projects/shop','#5fffff'],[' ‹main*›','#ffff5f'],[' »','#87ff5f'],[' npm test']],
+  boxed:[['╭─ ','#8a8a8a'],['you','#6bd968'],[' in ','#8a8a8a'],['~/Projects/shop'],[' on ','#8a8a8a'],['main*','#e5d35a'],['\n╰─','#8a8a8a'],['$','#6bd968'],[' npm test']]};
+for(const [name,parts] of Object.entries(themes)){const f=document.createElement('figure'),c=document.createElement('figcaption'),p=document.createElement('pre');c.textContent=name;for(const [t,fg,bg] of parts){const s=document.createElement('span');s.textContent=t;if(fg)s.style.color=fg;if(bg)s.style.background=bg;p.append(s)}f.append(c,p);$('themes').append(f)}
+}
+</script>
+</body>
+</html>

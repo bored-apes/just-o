@@ -278,6 +278,41 @@ class Framework(Base):
         self.o("plugin", "enable", "../../etc", ok=False)
         self.o("theme", "set", "../x", ok=False)
 
+    def test_versions_agree(self):
+        self.assertEqual(json.loads((ROOT / "package.json").read_text())["version"], framework.version())
+        self.assertIn(f"## {framework.version()}\n", (ROOT / "CHANGELOG.md").read_text())
+
+    def test_installed_by_homebrew_or_npm(self):
+        ignore = shutil.ignore_patterns(".git", "__pycache__", ".installed")
+        cellar = self.home / "brew/Cellar/just-o/1.0.0/libexec"
+        shutil.copytree(ROOT, cellar, ignore=ignore)
+        (self.home / "brew/opt").mkdir()
+        (self.home / "brew/opt/just-o").symlink_to(cellar.parent)
+        modules = self.home / "lib/node_modules/just-o"
+        shutil.copytree(ROOT, modules, ignore=ignore)
+        npm = self.bin / "npm"
+        npm.write_text(f'#!/bin/sh\necho "npm $*" >> "{self.calls}"\n')
+        npm.chmod(0o755)
+
+        def run(root, *a):
+            r = subprocess.run([str(root / "bin/o"), *a], env=self.env, capture_output=True, text=True)
+            return r.stdout + r.stderr
+        self.assertIn("(brew)", run(cellar, "version"))
+        run(cellar, "setup")
+        rc = (self.home / ".zshrc").read_text()
+        self.assertIn("brew/opt/just-o/libexec/shell/o.zsh", rc)  # still right after an upgrade
+        self.assertNotIn("Cellar", rc)
+        self.assertIn("brew/opt/just-o", self.zsh("print $O_HOME")[0])
+        run(cellar, "update")
+        self.assertIn("brew upgrade just-o", self.called())
+        self.assertIn("(npm)", run(modules, "version"))
+        run(modules, "update")
+        self.assertIn("npm install -g just-o@latest", self.called())
+
+    def test_terminal_still_opens_if_o_was_deleted(self):
+        (self.home / ".zshrc").write_text(f"{framework.BEGIN}\nif [ -r /gone/o.zsh ]; then source /gone/o.zsh; fi\n{framework.END}\n")
+        self.assertEqual(self.zsh("print fine")[1], "")
+
     def test_own_command(self):
         self.o("new", "hey", ok=True)
         self.assertIn("hello from hey", self.o("hey", ok=True))

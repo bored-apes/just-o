@@ -2,7 +2,7 @@
 # With Oh My Zsh loaded it only adds things on top. Without it, it sets up the whole shell.
 [[ -n $ZSH_VERSION ]] || return 0
 
-typeset -g O_HOME=${${(%):-%x}:A:h:h}
+typeset -g O_HOME=${${(%):-%x}:a:h:h}   # not :A, so Homebrew's stable link stays
 typeset -g O_CONFIG=${O_CONFIG:-$HOME/.config/o}
 typeset -g O_CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/o
 zmodload zsh/datetime

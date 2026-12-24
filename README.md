@@ -1,5 +1,7 @@
 # just-o
 
+[Website](https://bored-apes.github.io/just-o/) · [Changelog](CHANGELOG.md)
+
 Type just `o` and a few letters. Your Mac does the rest.
 
 ```
@@ -18,14 +20,31 @@ o cd proj               jump to a folder by part of its name
 
 ## Install
 
-macOS, with zsh or bash:
+macOS, with zsh or bash. Pick one:
+
+**Homebrew**
+
+```sh
+brew tap bored-apes/just-o https://github.com/bored-apes/just-o
+brew install bored-apes/just-o/just-o
+o setup
+```
+
+**npm**
+
+```sh
+npm install -g just-o
+o setup
+```
+
+**Neither**
 
 ```sh
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/bored-apes/just-o/main/tools/install.sh)"
 ```
 
-Open a new terminal window and type `o`. The installer puts it in `~/.just-o` and adds three lines to
-your `.zshrc` (or `.bash_profile`), after saving a backup.
+Then open a new terminal window and type `o`. `o setup` adds three lines to your `.zshrc` (or `.bash_profile`), after
+saving a backup. `o update` updates it, whichever way you installed it.
 
 **Already use Oh My Zsh?** o notices, keeps your theme and plugins, and only adds itself on top.
 
@@ -71,12 +90,6 @@ Inside `${...}` write colours as `$o_fg[red]` and `$o_bg[blue]`: `${O_GIT:+ $o_f
 
 ## Develop
 
-```sh
-git clone https://github.com/bored-apes/just-o.git && cd just-o
-python3 -m unittest discover tests
-bin/o setup      # use this checkout as your own o
-```
-
-No dependencies: the Python that ships with Apple's tools (3.9+) and zsh.
+See [CONTRIBUTING.md](CONTRIBUTING.md). No dependencies: the Python that ships with Apple's tools (3.9+) and zsh.
 
 MIT license. Not affiliated with Oh My Zsh.

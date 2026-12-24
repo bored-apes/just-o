@@ -230,14 +230,29 @@ def new(ctx, args):
 
 
 # ---------- version, update ----------
+def installed_by():
+    """git (the installer or a checkout), brew or npm. Each one updates and removes itself its own way."""
+    if (ROOT / ".git").exists():
+        return "git"
+    return "brew" if "Cellar" in ROOT.parts else "npm" if "node_modules" in ROOT.parts else "copy"
+
+
+def stable_root():
+    """Homebrew moves every version to a new folder; its opt/ link always points at the current one."""
+    if installed_by() == "brew":
+        i = ROOT.parts.index("Cellar")
+        return Path(*ROOT.parts[:i], "opt", ROOT.parts[i + 1], *ROOT.parts[i + 3:])
+    return ROOT
+
+
 def version():
     return (ROOT / "VERSION").read_text().strip()
 
 
 @command("version", "", "which version this is", GROUP, safe=True)
 def version_(ctx, args):
-    code, rev = git("rev-parse", "--short", "HEAD", cwd=ROOT)
-    print(f"just-o {version()}" + (f" ({rev})" if code == 0 else ""))
+    rev = git("rev-parse", "--short", "HEAD", cwd=ROOT)[1] if installed_by() == "git" else installed_by()
+    print(f"just-o {version()} ({rev})")
     return 0
 
 
@@ -269,7 +284,15 @@ def update(ctx, args):
         print({"auto": "updates install by themselves every 14 days", "remind": "you'll get a reminder every 14 days",
                "off": "no reminders; run  o update  yourself"}[args[0]])
         return 0
-    bad = pull(ROOT, "o")
+    how = {"brew": ["brew", "upgrade", "just-o"], "npm": ["npm", "install", "-g", "just-o@latest"]}.get(installed_by())
+    if how:
+        print("→ " + " ".join(how), flush=True)
+        try:
+            bad = int(subprocess.run(how).returncode != 0)
+        except OSError:
+            sys.exit(f"o: {how[0]} isn't available in this terminal")
+    else:
+        bad = pull(ROOT, "just-o")
     for d in sorted((CONFIG / "plugins").glob("*/.git")) + sorted((CONFIG / "vendor").glob("*/.git")):
         bad |= pull(d.parent, d.parent.name)
     if not bad:
@@ -317,7 +340,8 @@ def setup(ctx, args):
         print(f"o works in {shell}, without the extras. Add this folder to your PATH:\n  {ROOT / 'bin'}")
         return 0
     rc = rc_files()[shell]
-    block = f"{BEGIN}\nsource {shlex.quote(str(ROOT / 'shell' / ('o.' + shell)))}\n{END}"
+    script = shlex.quote(str(stable_root() / "shell" / f"o.{shell}"))
+    block = f"{BEGIN}\nif [ -r {script} ]; then source {script}; fi\n{END}"
     has_omz = shell == "zsh" and rc.exists() and re.search(r"^\s*(source|\.)\s.*oh-my-zsh\.sh", rc.read_text(), re.M)
     done = edit_rc(rc, block)
     if shell == "zsh" and not read("theme"):
@@ -390,5 +414,7 @@ def uninstall(ctx, args):
     if (ROOT / ".installed").exists():  # written by the installer; a developer's checkout is never touched
         move_to_trash([str(ROOT)])
         print("o was moved to the Trash")
+    elif installed_by() in ("brew", "npm"):
+        print("Last step:  " + {"brew": "brew uninstall just-o", "npm": "npm uninstall -g just-o"}[installed_by()])
     print("Done. Open a new terminal window." + ("" if args else f" Your settings are still in {short(str(CONFIG))}"))
     return 0

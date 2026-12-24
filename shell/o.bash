@@ -1,6 +1,6 @@
 # just-o - bash integration. Sourced by `o setup`. Works with the bash 3.2 that ships with macOS.
 [ -n "$BASH_VERSION" ] || return 0
-O_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+O_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 O_CONFIG="${O_CONFIG:-$HOME/.config/o}"
 case ":$PATH:" in *":$O_HOME/bin:"*) ;; *) PATH="$O_HOME/bin:$PATH" ;; esac
 case $- in *i*) ;; *) return 0 ;; esac
@@ -39,4 +39,5 @@ _o_complete() {
 }
 complete -o default -F _o_complete o
 
+# shellcheck source=/dev/null
 if [ -f "$O_CONFIG/custom.bash" ]; then . "$O_CONFIG/custom.bash"; fi

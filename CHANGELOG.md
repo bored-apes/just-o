@@ -9,3 +9,4 @@
 - zsh framework: plugins, themes, completion, history, updates
 - Works on top of Oh My Zsh, and can load its plugins and themes
 - bash support for the `o` command, folder jumping and completion
+- Install with Homebrew, npm or one curl command

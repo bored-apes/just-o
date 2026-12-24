@@ -1,0 +1,67 @@
+# Push a tag like v1.0.1 and this publishes it: GitHub release, Homebrew formula, npm.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  github-and-homebrew:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tag, VERSION and package.json must agree
+        run: |
+          version=$(cat VERSION)
+          test "v$version" = "$GITHUB_REF_NAME"
+          test "$version" = "$(jq -r .version package.json)"
+          echo "version=$version" >> "$GITHUB_ENV"
+      - name: Release
+        run: |
+          file=$(tools/package.sh)
+          awk -v v="## $version" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" "$file" --title "just-o $version" --notes-file notes.md
+          # the formula must describe the file people really download, also when this job is run again
+          gh release download "$GITHUB_REF_NAME" --pattern '*.tar.gz' --dir published
+          echo "sha=$(sha256sum published/*.tar.gz | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - name: Homebrew formula
+        run: |
+          tools/formula.sh "$version" "$sha" > /tmp/just-o.rb
+          git fetch --depth=1 origin main && git checkout -B main FETCH_HEAD
+          mkdir -p Formula && cp /tmp/just-o.rb Formula/just-o.rb
+          git add Formula
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "homebrew: $version"
+          git push origin main
+
+  npm:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing: no token is stored anywhere
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: |
+          version=$(cat VERSION)
+          if [ -n "$(npm view "just-o@$version" version 2>/dev/null || true)" ]; then
+            echo "$version is already on npm"
+          else
+            npm publish --access public
+          fi
