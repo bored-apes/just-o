@@ -1,4 +1,4 @@
-# o - bash integration. Sourced by `o setup`. Works with the bash 3.2 that ships with macOS.
+# just-o - bash integration. Sourced by `o setup`. Works with the bash 3.2 that ships with macOS.
 [ -n "$BASH_VERSION" ] || return 0
 O_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 O_CONFIG="${O_CONFIG:-$HOME/.config/o}"

@@ -9,8 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "lib"))
-from olauncher import cli, core, framework, system  # noqa: E402,F401
-from olauncher.registry import COMMANDS  # noqa: E402
+from just_o import cli, core, framework, system  # noqa: E402,F401
+from just_o.registry import COMMANDS  # noqa: E402
 
 STUBS = ("open", "osascript", "pmset", "networksetup", "screencapture", "brew", "mdfind", "say", "trash")
 NO_ACT = ("trash", "emptytrash", "kill", "quit", "restart", "shutdown", "logout", "sleep", "screenoff", "lock", "uninstall")
@@ -294,7 +294,7 @@ class Framework(Base):
         self.assertIn("plugin", r.stdout)
 
     def test_install_and_update(self):
-        origin, dest = self.home / "origin", self.home / ".o"
+        origin, dest = self.home / "origin", self.home / ".just-o"
         shutil.copytree(ROOT, origin, ignore=shutil.ignore_patterns(".git", "__pycache__", ".installed"))
         self.git(origin, "init", "-q", "-b", "main")
         self.git(origin, "add", "-A"); self.git(origin, "commit", "-qm", "one")

@@ -1,4 +1,4 @@
-# o - zsh integration. Sourced from ~/.zshrc by `o setup`.
+# just-o - zsh integration. Sourced from ~/.zshrc by `o setup`.
 # With Oh My Zsh loaded it only adds things on top. Without it, it sets up the whole shell.
 [[ -n $ZSH_VERSION ]] || return 0
 

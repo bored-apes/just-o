@@ -1,6 +1,6 @@
-# o
+# just-o
 
-Type `o` and a few letters. Your Mac does the rest.
+Type just `o` and a few letters. Your Mac does the rest.
 
 ```
 o                       live picker: type to filter, arrows, Enter
@@ -21,10 +21,10 @@ o cd proj               jump to a folder by part of its name
 macOS, with zsh or bash:
 
 ```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/bored-apes/o-launcher/main/tools/install.sh)"
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/bored-apes/just-o/main/tools/install.sh)"
 ```
 
-Open a new terminal window and type `o`. The installer puts o in `~/.o` and adds three lines to
+Open a new terminal window and type `o`. The installer puts it in `~/.just-o` and adds three lines to
 your `.zshrc` (or `.bash_profile`), after saving a backup.
 
 **Already use Oh My Zsh?** o notices, keeps your theme and plugins, and only adds itself on top.
@@ -72,7 +72,7 @@ Inside `${...}` write colours as `$o_fg[red]` and `$o_bg[blue]`: `${O_GIT:+ $o_f
 ## Develop
 
 ```sh
-git clone https://github.com/bored-apes/o-launcher.git && cd o-launcher
+git clone https://github.com/bored-apes/just-o.git && cd just-o
 python3 -m unittest discover tests
 bin/o setup      # use this checkout as your own o
 ```

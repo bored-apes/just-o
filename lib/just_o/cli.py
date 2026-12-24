@@ -79,7 +79,7 @@ def help_(ctx, args):
         a, h = (c.args, c.help) if c else IN_SHELL.get(args[0]) or sys.exit(f"o: no command called '{args[0]}'")
         print(f"o {args[0]} {a}\n  {h}")
         return 0
-    print(f"""{bold}o - type anything, open anything{off}
+    print(f"""{bold}just-o - type anything, open anything{off}
 
   o                       live picker: type to filter, arrows, Enter
   o safari                open an app ("vsc" finds Visual Studio Code)

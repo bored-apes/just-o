@@ -10,7 +10,7 @@ from .workspaces import running, stop
 GROUP = "Customize"
 NAME = r"[A-Za-z0-9][\w.-]*"
 OMZ_URL = "https://github.com/ohmyzsh/ohmyzsh.git"
-BEGIN, END = "# >>> o launcher >>>", "# <<< o launcher <<<"
+BEGIN, END = "# >>> just-o >>>", "# <<< just-o <<<"
 STARTER_PLUGINS = ["git", "jump", "sudo", "man-colors"]
 
 
@@ -237,7 +237,7 @@ def version():
 @command("version", "", "which version this is", GROUP, safe=True)
 def version_(ctx, args):
     code, rev = git("rev-parse", "--short", "HEAD", cwd=ROOT)
-    print(f"o {version()}" + (f" ({rev})" if code == 0 else ""))
+    print(f"just-o {version()}" + (f" ({rev})" if code == 0 else ""))
     return 0
 
 

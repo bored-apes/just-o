@@ -1,10 +1,10 @@
 #!/bin/sh
-# Installs o. Run it with:
-#   sh -c "$(curl -fsSL https://raw.githubusercontent.com/bored-apes/o-launcher/main/tools/install.sh)"
+# Installs just-o (the `o` command). Run it with:
+#   sh -c "$(curl -fsSL https://raw.githubusercontent.com/bored-apes/just-o/main/tools/install.sh)"
 #
 # Optional settings, as environment variables:
-#   O_HOME     where to install          (default ~/.o)
-#   O_REPO     GitHub owner/name          (default bored-apes/o-launcher)
+#   O_HOME     where to install          (default ~/.just-o)
+#   O_REPO     GitHub owner/name          (default bored-apes/just-o)
 #   O_REMOTE   full git address           (default https://github.com/$O_REPO.git)
 #   O_BRANCH   branch or tag              (default main)
 #   O_NO_SETUP set to 1 to leave your terminal settings alone
@@ -13,8 +13,8 @@ set -eu
 fail() { printf 'o: %s\n' "$1" >&2; exit 1; }
 
 main() {
-  O_HOME=${O_HOME:-$HOME/.o}
-  O_REPO=${O_REPO:-bored-apes/o-launcher}
+  O_HOME=${O_HOME:-$HOME/.just-o}
+  O_REPO=${O_REPO:-bored-apes/just-o}
   O_REMOTE=${O_REMOTE:-https://github.com/$O_REPO.git}
   O_BRANCH=${O_BRANCH:-main}
 
@@ -26,10 +26,10 @@ main() {
   fi
 
   if [ -e "$O_HOME" ]; then
-    [ -x "$O_HOME/bin/o" ] || fail "$O_HOME already exists and isn't o. Move it, or set O_HOME to another folder"
-    echo "o is already in $O_HOME. To update it, run: o update"
+    [ -x "$O_HOME/bin/o" ] || fail "$O_HOME already exists and isn't just-o. Move it, or set O_HOME to another folder"
+    echo "just-o is already in $O_HOME. To update it, run: o update"
   else
-    echo "Downloading o..."
+    echo "Downloading just-o..."
     git clone --quiet --depth=1 --branch "$O_BRANCH" -- "$O_REMOTE" "$O_HOME" || fail "download failed"
     [ -x "$O_HOME/bin/o" ] || fail "the download looks wrong: no bin/o in $O_HOME"
     touch "$O_HOME/.installed"
