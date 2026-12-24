@@ -284,7 +284,7 @@ def update(ctx, args):
         print({"auto": "updates install by themselves every 14 days", "remind": "you'll get a reminder every 14 days",
                "off": "no reminders; run  o update  yourself"}[args[0]])
         return 0
-    how = {"brew": ["brew", "upgrade", "just-o"], "npm": ["npm", "install", "-g", "just-o@latest"]}.get(installed_by())
+    how = {"brew": ["brew", "upgrade", "just-o"], "npm": ["npm", "install", "-g", "justopen@latest"]}.get(installed_by())
     if how:
         print("→ " + " ".join(how), flush=True)
         try:
@@ -415,6 +415,6 @@ def uninstall(ctx, args):
         move_to_trash([str(ROOT)])
         print("o was moved to the Trash")
     elif installed_by() in ("brew", "npm"):
-        print("Last step:  " + {"brew": "brew uninstall just-o", "npm": "npm uninstall -g just-o"}[installed_by()])
+        print("Last step:  " + {"brew": "brew uninstall just-o", "npm": "npm uninstall -g justopen"}[installed_by()])
     print("Done. Open a new terminal window." + ("" if args else f" Your settings are still in {short(str(CONFIG))}"))
     return 0

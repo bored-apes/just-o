@@ -288,7 +288,7 @@ class Framework(Base):
         shutil.copytree(ROOT, cellar, ignore=ignore)
         (self.home / "brew/opt").mkdir()
         (self.home / "brew/opt/just-o").symlink_to(cellar.parent)
-        modules = self.home / "lib/node_modules/just-o"
+        modules = self.home / "lib/node_modules/justopen"
         shutil.copytree(ROOT, modules, ignore=ignore)
         npm = self.bin / "npm"
         npm.write_text(f'#!/bin/sh\necho "npm $*" >> "{self.calls}"\n')
@@ -307,7 +307,7 @@ class Framework(Base):
         self.assertIn("brew upgrade just-o", self.called())
         self.assertIn("(npm)", run(modules, "version"))
         run(modules, "update")
-        self.assertIn("npm install -g just-o@latest", self.called())
+        self.assertIn("npm install -g justopen@latest", self.called())
 
     def test_terminal_still_opens_if_o_was_deleted(self):
         (self.home / ".zshrc").write_text(f"{framework.BEGIN}\nif [ -r /gone/o.zsh ]; then source /gone/o.zsh; fi\n{framework.END}\n")

@@ -169,7 +169,7 @@ o setup</code></pre><button class="btn" id="copy">Copy</button></div>
 const $=id=>document.getElementById(id);
 const ways={
   Homebrew:$('cmd').textContent,
-  npm:'npm install -g just-o\no setup',
+  npm:'npm install -g justopen\no setup',
   curl:'sh -c "$(curl -fsSL https://raw.githubusercontent.com/bored-apes/just-o/main/tools/install.sh)"'};
 const tabs=document.querySelector('.tabs');
 const pick=name=>{$('cmd').textContent=ways[name];$('copy').textContent='Copy';for(const b of tabs.children){const on=b.textContent===name;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1}};

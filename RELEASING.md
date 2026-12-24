@@ -7,7 +7,8 @@
 2. **Website.** GitHub → Settings → Pages → Source: **GitHub Actions**. Then Actions → website → Run workflow.
 3. **Private reports.** GitHub → Settings → Advanced Security → turn on private vulnerability reporting.
 4. **npm, first time by hand.** `npm login`, then `npm publish --access public`.
-5. **npm, from then on.** npmjs.com → just-o → Settings → Trusted Publisher → GitHub Actions:
+   The package is `justopen`: npm refuses `just-o` as too similar to `justo`.
+5. **npm, from then on.** npmjs.com → justopen → Settings → Trusted Publisher → GitHub Actions:
    owner `bored-apes`, repository `just-o`, workflow `release.yml`, and allow `npm publish`.
    A new trusted publisher expires unless it is used within 2 days, so set it up just before your next release.
 

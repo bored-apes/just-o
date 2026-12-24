@@ -22,7 +22,7 @@ jobs:
           npm install -g "./$(npm pack --silent)"
           o version | grep npm
           just-o calc 6*7
-          npm uninstall -g just-o
+          npm uninstall -g justopen
       - name: Homebrew
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1

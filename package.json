@@ -1,5 +1,5 @@
 {
-  "name": "just-o",
+  "name": "justopen",
   "version": "1.0.0",
   "description": "Type o and a few letters to open anything on your Mac: apps, files, sites, whole projects",
   "keywords": ["cli", "launcher", "macos", "zsh", "bash", "terminal", "productivity", "oh-my-zsh", "dotfiles"],

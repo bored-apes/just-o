@@ -33,7 +33,7 @@ o setup
 **npm**
 
 ```sh
-npm install -g just-o
+npm install -g justopen
 o setup
 ```
 

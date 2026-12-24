@@ -60,7 +60,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: |
           version=$(cat VERSION)
-          if [ -n "$(npm view "just-o@$version" version 2>/dev/null || true)" ]; then
+          if [ -n "$(npm view "justopen@$version" version 2>/dev/null || true)" ]; then
             echo "$version is already on npm"
           else
             npm publish --access public
