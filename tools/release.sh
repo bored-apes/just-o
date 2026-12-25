@@ -17,7 +17,7 @@ sed -i '' "s/^  \"version\": \".*\"/  \"version\": \"$version\"/" package.json
 python3 -m unittest discover tests
 git add VERSION package.json
 git diff --cached --quiet || git commit -m "release: $version"
-git tag -a "v$version" -m "just-o $version"
+git tag -a "v$version" -m "justopen $version"
 echo
 echo "Ready. To publish it everywhere:"
 echo "  git push origin main v$version"

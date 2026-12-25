@@ -1,4 +1,4 @@
-# just-o - zsh integration. Sourced from ~/.zshrc by `o setup`.
+# justopen - zsh integration. Sourced from ~/.zshrc by `o setup`.
 # With Oh My Zsh loaded it only adds things on top. Without it, it sets up the whole shell.
 [[ -n $ZSH_VERSION ]] || return 0
 
@@ -145,6 +145,9 @@ if (( ! _o_companion )); then
   bindkey '^[[H' beginning-of-line; bindkey '^[[F' end-of-line; bindkey '^[[3~' delete-char
   bindkey '^[[1;5C' forward-word;   bindkey '^[[1;5D' backward-word
   bindkey '^[[1;3C' forward-word;   bindkey '^[[1;3D' backward-word
+  bindkey '^[[5~' up-line-or-history; bindkey '^[[6~' down-line-or-history   # Page Up and Page Down
+  bindkey '^[[3;5~' kill-word; bindkey '^[m' copy-prev-shell-word; bindkey '^[w' kill-region
+  bindkey -s '^[l' '^q ls\n'
   bindkey '^[[Z' reverse-menu-complete; bindkey ' ' magic-space; bindkey '^X^E' edit-command-line
 
   # pasted links get quoted by themselves
@@ -155,7 +158,26 @@ if (( ! _o_companion )); then
   alias -- -='cd -'
   alias ...=../.. ....=../../.. .....=../../../..
   alias l='ls -lah' ll='ls -lh' la='ls -lAh' md='mkdir -p' rd=rmdir
-  alias grep='grep --color=auto'
+  alias grep='grep --color=auto' egrep='grep -E' fgrep='grep -F' diff='diff --color' lsa='ls -lah' _='sudo '
+
+  # d lists the folders you were in; 1 to 9 go back to one of them
+  d() { if [[ -n $1 ]]; then dirs "$@"; else dirs -v | head -n 10; fi }
+  for _o_f in {1..9}; do alias $_o_f="cd +$_o_f"; done
+  # take makes a folder and enters it; with a link it clones or unpacks it first
+  mkcd() { command mkdir -p -- "$@" && cd -- "${@[-1]}" }
+  take() {
+    if [[ $1 == (https|git|ssh)*.git || $1 == git@* ]]; then
+      git clone -- "$1" && cd -- "${${1:t}%.git}"
+    elif [[ $1 == https://*.(tar.gz|tgz|tar.bz2|tar.xz|zip) ]]; then
+      local name=${${${1:t}%.(tgz|zip)}%.tar.*}
+      [[ ! -e $name ]] || { print -u2 "take: $name already exists"; return 1 }
+      curl -fL --create-dirs -o "$name/${1:t}" -- "$1" && cd -- "$name" && command tar -xf "${1:t}" && command rm -- "${1:t}"
+    else
+      mkcd "$@"
+    fi
+  }
+  clipcopy() { cat -- "${1:-/dev/stdin}" | pbcopy }
+  clippaste() { pbpaste }
 
   _o_title_idle() { print -Pn '\e]0;%1~\a' }
   _o_title_busy() { print -rn -- $'\e]0;'${${1%% *}//[[:cntrl:]]/}$'\a' }

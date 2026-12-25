@@ -1,4 +1,4 @@
-# just-o - bash integration. Sourced by `o setup`. Works with the bash 3.2 that ships with macOS.
+# justopen - bash integration. Sourced by `o setup`. Works with the bash 3.2 that ships with macOS.
 [ -n "$BASH_VERSION" ] || return 0
 O_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 O_CONFIG="${O_CONFIG:-$HOME/.config/o}"
@@ -17,6 +17,18 @@ o() {
     *)      command o "$@" ;;
   esac
 }
+
+# Up and Down search history for what is already typed; Tab ignores upper and lower case
+if [[ $- == *i* ]]; then
+  for _o_key in '\e[A' '\eOA'; do bind "\"$_o_key\": history-search-backward"; done
+  for _o_key in '\e[B' '\eOB'; do bind "\"$_o_key\": history-search-forward"; done
+  unset _o_key
+  bind 'set completion-ignore-case on'
+  bind 'set show-all-if-ambiguous on'
+  shopt -s histappend checkwinsize
+  HISTCONTROL=${HISTCONTROL:-ignoreboth}
+  [ "${HISTSIZE:-0}" -ge 10000 ] || HISTSIZE=10000
+fi
 
 _o_last_dir=$PWD
 _o_visit() {

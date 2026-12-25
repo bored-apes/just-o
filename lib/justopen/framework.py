@@ -10,7 +10,8 @@ from .workspaces import running, stop
 GROUP = "Customize"
 NAME = r"[A-Za-z0-9][\w.-]*"
 OMZ_URL = "https://github.com/ohmyzsh/ohmyzsh.git"
-BEGIN, END = "# >>> just-o >>>", "# <<< just-o <<<"
+BEGIN, END = "# >>> justopen >>>", "# <<< justopen <<<"
+BLOCK = r"# >>> (?:justopen|just-o) >>>.*?# <<< (?:justopen|just-o) <<<"  # it was called just-o in 1.0.0
 STARTER_PLUGINS = ["git", "jump", "sudo", "man-colors"]
 
 
@@ -252,7 +253,7 @@ def version():
 @command("version", "", "which version this is", GROUP, safe=True)
 def version_(ctx, args):
     rev = git("rev-parse", "--short", "HEAD", cwd=ROOT)[1] if installed_by() == "git" else installed_by()
-    print(f"just-o {version()} ({rev})")
+    print(f"justopen {version()} ({rev})")
     return 0
 
 
@@ -284,7 +285,7 @@ def update(ctx, args):
         print({"auto": "updates install by themselves every 14 days", "remind": "you'll get a reminder every 14 days",
                "off": "no reminders; run  o update  yourself"}[args[0]])
         return 0
-    how = {"brew": ["brew", "upgrade", "just-o"], "npm": ["npm", "install", "-g", "justopen@latest"]}.get(installed_by())
+    how = {"brew": ["brew", "upgrade", "justopen"], "npm": ["npm", "install", "-g", "justopen@latest"]}.get(installed_by())
     if how:
         print("→ " + " ".join(how), flush=True)
         try:
@@ -292,7 +293,7 @@ def update(ctx, args):
         except OSError:
             sys.exit(f"o: {how[0]} isn't available in this terminal")
     else:
-        bad = pull(ROOT, "just-o")
+        bad = pull(ROOT, "justopen")
     for d in sorted((CONFIG / "plugins").glob("*/.git")) + sorted((CONFIG / "vendor").glob("*/.git")):
         bad |= pull(d.parent, d.parent.name)
     if not bad:
@@ -313,13 +314,13 @@ def rc_files():
 
 
 def without_block(text):
-    return re.sub(r"\n?" + re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n?", "\n", text, flags=re.S)
+    return re.sub(r"\n?" + BLOCK + r"\n?", "\n", text, flags=re.S)
 
 
 def edit_rc(rc, block):
     rc = rc.resolve()  # keep symlinked dotfiles symlinked
     old = rc.read_text() if rc.exists() else ""
-    new = without_block(old) if BEGIN in old else old
+    new = without_block(old) if re.search(BLOCK, old, re.S) else old
     if block:
         new = new.rstrip("\n") + ("\n\n" if new.strip() else "") + block + "\n"
     if new == old:
@@ -366,7 +367,7 @@ def doctor(ctx, args):
         nonlocal bad
         bad += not ok
         print(f"  {'✓' if ok else '✗'} {good if ok else fix}")
-    connected = [s for s, f in rc_files().items() if f.exists() and BEGIN in f.read_text()]
+    connected = [s for s, f in rc_files().items() if f.exists() and re.search(BLOCK, f.read_text(), re.S)]
     check(connected, "connected to " + " and ".join(connected), "not connected to your terminal. Run: o setup")
     check(True, f"version {version()} in {short(str(ROOT))}", "")
     missing = [n for n in enabled() if not plugin_file(n)]
@@ -404,7 +405,7 @@ def uninstall(ctx, args):
         if running(name):
             stop(name)
     for rc in rc_files().values():
-        if rc.exists() and BEGIN in rc.read_text():
+        if rc.exists() and re.search(BLOCK, rc.read_text(), re.S):
             print(f"cleaned {short(str(rc))} (backup: {short(str(edit_rc(rc, '')))})")
     link = HOME / ".local" / "bin" / "o"
     if link.is_symlink() and Path(os.path.realpath(link)) == ROOT / "bin" / "o":
@@ -415,6 +416,6 @@ def uninstall(ctx, args):
         move_to_trash([str(ROOT)])
         print("o was moved to the Trash")
     elif installed_by() in ("brew", "npm"):
-        print("Last step:  " + {"brew": "brew uninstall just-o", "npm": "npm uninstall -g justopen"}[installed_by()])
+        print("Last step:  " + {"brew": "brew uninstall justopen", "npm": "npm uninstall -g justopen"}[installed_by()])
     print("Done. Open a new terminal window." + ("" if args else f" Your settings are still in {short(str(CONFIG))}"))
     return 0

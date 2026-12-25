@@ -2,7 +2,7 @@
 import glob, os, re, shutil, signal, subprocess, sys, time
 from pathlib import Path
 
-from .core import HOME, RUN_DIR, calc, load, rank, save, score, spotlight
+from .core import HOME, RUN_DIR, calc, load, match, rank, save, score, spotlight
 from .picker import picker
 from .registry import command
 from .workspaces import running, started_at
@@ -408,7 +408,7 @@ def quit_(ctx, args):
     names = {re.search(r"/([^/]+)\.app/Contents/MacOS/", l)[1] for l in out("ps", "-xo", "comm=").splitlines()
              if re.match(r"(?:/[^/]+)*?/[^/]+\.app/Contents/MacOS/[^/]+$", l) and l.count(".app/") == 1}
     best = rank(" ".join(args), [("app", n, n) for n in names], {}, 1)
-    if not best or score(" ".join(args), best[0][0][1]) < 55:
+    if not best or match(" ".join(args), best[0][0]) < 55:
         sys.exit(f"o: no running app matches '{' '.join(args)}'")
     name = best[0][0][1]
     return quiet(script("tell application (item 1 of argv) to quit", name), f"quit {name}")

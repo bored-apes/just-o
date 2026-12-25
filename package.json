@@ -3,12 +3,12 @@
   "version": "1.0.0",
   "description": "Type o and a few letters to open anything on your Mac: apps, files, sites, whole projects",
   "keywords": ["cli", "launcher", "macos", "zsh", "bash", "terminal", "productivity", "oh-my-zsh", "dotfiles"],
-  "homepage": "https://bored-apes.github.io/just-o/",
-  "bugs": "https://github.com/bored-apes/just-o/issues",
-  "repository": { "type": "git", "url": "git+https://github.com/bored-apes/just-o.git" },
+  "homepage": "https://bored-apes.github.io/justopen/",
+  "bugs": "https://github.com/bored-apes/justopen/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/bored-apes/justopen.git" },
   "license": "MIT",
   "os": ["darwin"],
-  "bin": { "o": "bin/o", "just-o": "bin/o" },
-  "files": ["bin/", "lib/just_o/*.py", "shell/", "plugins/", "themes/", "VERSION", "CHANGELOG.md"],
+  "bin": { "o": "bin/o", "justopen": "bin/o" },
+  "files": ["bin/", "lib/justopen/*.py", "shell/", "plugins/", "themes/", "VERSION", "CHANGELOG.md"],
   "scripts": { "test": "python3 -m unittest discover tests" }
 }

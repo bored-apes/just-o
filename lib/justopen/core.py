@@ -1,12 +1,15 @@
 """Storage, search, ranking and opening things."""
-import ast, json, operator, os, re, subprocess, sys
+import ast, difflib, json, operator, os, re, subprocess, sys
 from pathlib import Path
 from urllib.parse import quote_plus
+
+from .names import SITES, nicknamed, squash
 
 HOME = Path.home()
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = Path(os.environ.get("O_CONFIG") or HOME / ".config" / "o")
 SHORTCUTS, USAGE = CONFIG / "shortcuts.json", CONFIG / "usage.json"
+LEARNED = CONFIG / "learned.json"  # what you picked last time for the same words
 WORKSPACES, RUN_DIR = CONFIG / "workspaces.json", CONFIG / "run"
 EDITORS = ["Cursor", "Visual Studio Code", "Zed", "Sublime Text"]
 SERVER_WAIT = 60  # seconds to wait for a dev server to answer
@@ -58,9 +61,17 @@ def apps():
         found["Safari"] = "/System/Cryptexes/App/System/Applications/Safari.app"
     for d in APP_DIRS:
         if os.path.isdir(d):
-            for n in os.listdir(d):
-                if n.endswith(".app"):
-                    found[n[:-4]] = os.path.join(d, n)
+            for e in os.scandir(d):
+                if e.name.endswith(".app"):
+                    found[e.name[:-4]] = e.path
+                elif not e.name.startswith(".") and e.is_dir():  # Adobe, Chrome web apps and others use a subfolder
+                    try:
+                        inside = os.listdir(e.path)
+                    except OSError:
+                        continue
+                    for n in inside:
+                        if n.endswith(".app"):
+                            found.setdefault(n[:-4], os.path.join(e.path, n))
     return [("app", n, p) for n, p in found.items()]
 
 
@@ -111,18 +122,25 @@ def spotlight(words, content=False, limit=400):
 def everything(shortcuts):
     return ([("workspace", k, w["dir"]) for k, w in load(WORKSPACES, {}).items()]
             + [("shortcut", k, v) for k, v in shortcuts.items()] + apps()
+            + [("site", n, home) for n, (home, _) in SITES.items()]
             + [("command", n, d) for n, d in simple_commands()] + files())
 
 
 # ---------- matching ----------
-KIND_BONUS = {"workspace": 35, "shortcut": 30, "app": 25, "folder": 3, "command": 5, "find": 0, "file": 0}
+KIND_BONUS = {"workspace": 35, "shortcut": 30, "app": 25, "folder": 3, "command": 5, "site": 0, "find": 0, "file": 0}
+
+
+CAMEL = re.compile(r"(?<=[a-z])(?=[A-Z])")
 
 
 def score(query, name):
     q, n = query.lower(), name.lower()
     if q == n or q == os.path.splitext(n)[0]:
         return 100
-    words = [w for w in re.split(r"[\s._-]+", n) if w]
+    words = [w for w in re.split(r"[\s._-]+", CAMEL.sub(" ", name).lower()) if w]
+    sq, sn = squash(q), squash(n)
+    if sq and sq == sn:  # vs-code = VS Code
+        return 95
     if n.startswith(q):
         return 85
     if q in words:
@@ -131,21 +149,38 @@ def score(query, name):
         return 75
     if any(w.startswith(q) for w in words):
         return 70
+    parts = q.split()
+    if len(parts) > 1 and all(any(w.startswith(p) for w in words) for p in parts):
+        return 68
+    if len(sq) > 2 and sn.startswith(sq):
+        return 65
     if q in n:
         return 55
-    parts = q.split()
-    if len(parts) > 1 and all(p in n for p in parts):
-        return 50
+    if len(parts) > 1 and all(p in sn for p in parts):
+        return 55 if min(map(len, parts)) > 1 else 50
     it = iter(n)
     if len(q) > 2 and all(c in it for c in q):
         return 20
     return 0
 
 
+def match(query, item):
+    """score(), plus the nicknames of well-known apps and sites."""
+    s = score(query, item[1])
+    return 98 if s < 98 and nicknamed(item[0], query, item[1]) else s
+
+
+def closest(query, names):
+    """The one name this was probably a typo of."""
+    by = {squash(n): n for n in names}
+    hit = difflib.get_close_matches(squash(query), by, 1, 0.8) if len(squash(query)) > 3 else []
+    return by[hit[0]] if hit else None
+
+
 def rank(query, items, usage, limit=50):
     hits = []
     for kind, name, target in items:
-        s = score(query, name) if query else 1
+        s = match(query, (kind, name)) if query else 1
         if s:
             s += KIND_BONUS[kind] + min(usage.get(target, 0), 10)
             depth = target.count("/") if kind in ("file", "folder") else 0
@@ -176,6 +211,12 @@ def calc(text):
 
 
 # ---------- opening ----------
+def shortcut_url(target, words):
+    if "{q}" in target and not words:  # "o yt" alone opens the site itself
+        target = re.match(r"[^/]+//[^/]+|.*", target).group()
+    return target.replace("{q}", quote_plus(words))
+
+
 class Opener:
     def __init__(self, dry, usage):
         self.dry, self.usage = dry, usage
@@ -194,15 +235,23 @@ class Opener:
             save(USAGE, self.usage)
         return 0
 
-    def url(self, url, key=None):
+    def url(self, url, key=None, app=None):
+        if app:
+            return self.run(["open", "-a", app[2], url], f"{url} in {app[1]}", key)
         return self.run(["open", url], url, key)
+
+    def site(self, name, words="", app=None):
+        home, search = SITES[name]
+        if name == "GitHub" and re.fullmatch(r"[\w-]+/[\w.-]+", words):  # o gh owner/repo
+            return self.url(f"{home}/{words}", home, app)
+        return self.url(search.replace("{q}", quote_plus(words)) if words and search else home, home, app)
 
     def path(self, path, app=None):
         path = os.path.abspath(os.path.expanduser(path))
         label = path.replace(str(HOME), "~", 1)
         if app:
             return self.run(["open", "-a", app[2], path], f"{label} in {app[1]}", path)
-        is_app = path.endswith(".app") and os.path.dirname(path) in APP_DIRS
+        is_app = path.endswith(".app") and {os.path.dirname(path), os.path.dirname(os.path.dirname(path))} & set(APP_DIRS)
         runnable = path.lower().endswith(RUNNABLE) or (os.path.isfile(path) and os.access(path, os.X_OK))
         if runnable and not is_app:
             return self.run(["open", "-R", path], f"{label} (shown in Finder, not run)", path)
@@ -218,12 +267,12 @@ class Opener:
         if kind == "workspace":
             from .workspaces import start
             return start(name, load(WORKSPACES, {})[name], self)
+        if kind == "site":
+            return self.site(name, words)
         if kind == "web":
             return self.url(target)
         if kind == "shortcut":
             if re.match(r"[a-z][\w+.-]*:", target, re.I):
-                if "{q}" in target and not words:  # "o yt" alone opens the site itself
-                    target = re.match(r"[^/]+//[^/]+|.*", target).group()
-                return self.url(target.replace("{q}", quote_plus(words)), item[2])
+                return self.url(shortcut_url(target, words), item[2])
             return self.path(target)
         return self.path(target)

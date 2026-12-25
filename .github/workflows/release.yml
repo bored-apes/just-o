@@ -30,15 +30,15 @@ jobs:
           file=$(tools/package.sh)
           awk -v v="## $version" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
-            gh release create "$GITHUB_REF_NAME" "$file" --title "just-o $version" --notes-file notes.md
+            gh release create "$GITHUB_REF_NAME" "$file" --title "justopen $version" --notes-file notes.md
           # the formula must describe the file people really download, also when this job is run again
           gh release download "$GITHUB_REF_NAME" --pattern '*.tar.gz' --dir published
           echo "sha=$(sha256sum published/*.tar.gz | cut -d' ' -f1)" >> "$GITHUB_ENV"
       - name: Homebrew formula
         run: |
-          tools/formula.sh "$version" "$sha" > /tmp/just-o.rb
+          tools/formula.sh "$version" "$sha" > /tmp/justopen.rb
           git fetch --depth=1 origin main && git checkout -B main FETCH_HEAD
-          mkdir -p Formula && cp /tmp/just-o.rb Formula/just-o.rb
+          mkdir -p Formula && cp /tmp/justopen.rb Formula/justopen.rb
           git add Formula
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"

@@ -21,7 +21,7 @@ jobs:
         run: |
           npm install -g "./$(npm pack --silent)"
           o version | grep npm
-          just-o calc 6*7
+          justopen calc 6*7
           npm uninstall -g justopen
       - name: Homebrew
         env:
@@ -30,9 +30,9 @@ jobs:
           file="$PWD/$(tools/package.sh)"
           brew tap-new --no-git local/test
           tools/formula.sh "$(cat VERSION)" "$(shasum -a 256 "$file" | cut -d' ' -f1)" "file://$file" \
-            > "$(brew --repository local/test)/Formula/just-o.rb"
-          brew install local/test/just-o
-          brew test local/test/just-o
+            > "$(brew --repository local/test)/Formula/justopen.rb"
+          brew install local/test/justopen
+          brew test local/test/justopen
           o version | grep brew
 
   lint:

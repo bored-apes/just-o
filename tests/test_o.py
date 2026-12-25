@@ -9,8 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "lib"))
-from just_o import cli, core, framework, system  # noqa: E402,F401
-from just_o.registry import COMMANDS  # noqa: E402
+from justopen import cli, core, framework, system  # noqa: E402,F401
+from justopen.registry import COMMANDS  # noqa: E402
 
 STUBS = ("open", "osascript", "pmset", "networksetup", "screencapture", "brew", "mdfind", "say", "trash")
 NO_ACT = ("trash", "emptytrash", "kill", "quit", "restart", "shutdown", "logout", "sleep", "screenoff", "lock", "uninstall")
@@ -82,6 +82,64 @@ class Opening(Base):
         self.o("notes.txt", "in", "textedit", ok=True)
         self.assertIn(f"open {d}\n", self.called())
         self.assertRegex(self.called(), rf"open -a \S*TextEdit.app {d}/notes.txt")
+
+    def opens(self, words, *expected):
+        out = self.o("-n", *words.split(), ok=True)
+        for e in expected:
+            self.assertIn(e, out, words)
+
+    def test_sites_by_name(self):
+        for words, url in {"youtube": "https://www.youtube.com\n", "insta": "https://www.instagram.com",
+                           "hacker news": "https://news.ycombinator.com", "yutube": "https://www.youtube.com",
+                           "youtube lofi beats": "youtube.com/results?search_query=lofi+beats",
+                           "google maps new york": "google.com/maps/search/new+york",
+                           "gh torvalds/linux": "https://github.com/torvalds/linux\n",
+                           "someone@example.com": "mailto:someone@example.com"}.items():
+            self.opens(words, url)
+
+    def test_app_and_project_in_any_order(self):
+        self.folder("Work", "Edutech")
+        self.folder("Work", "edu-tech-web-app", index__html="x")
+        for words in ("term edutech", "edutech terminal", "edutech in terminal", "terminal with edutech", "term edutch"):
+            self.opens(words, "Work/Edutech in Terminal")
+        self.opens("term edutech web", "edu-tech-web-app in Terminal")
+        self.opens("term .", "~ in Terminal")
+        self.o("term edutech", ok=True)  # quoted
+        self.assertIn(f"open -a /System/Applications/Utilities/Terminal.app {self.home}/Desktop/Work/Edutech", self.called())
+        self.assertIn("nothing called 'zzqqxx'", self.o("term", "zzqqxx", ok=False))
+
+    def test_a_file_named_like_an_app_still_opens(self):
+        self.folder("terminal notes")
+        self.opens("terminal notes", "Desktop/terminal notes\n")
+
+    def test_browser_and_page(self):
+        self.opens("safari youtube", "https://www.youtube.com in Safari")
+        self.opens("yt lofi in safari", "search_query=lofi in Safari")
+        self.opens("safari best pizza", "google.com/search?q=best+pizza in Safari")
+
+    def test_several_at_once(self):
+        self.opens("youtube, reddit, calculator", "youtube.com", "reddit.com", "Calculator")
+        self.opens("yt hello, world", "search_query=hello%2C+world")
+
+    def test_nicknames(self):
+        self.opens("prefs", "System Settings")
+        self.assertIn("o install vivaldi", self.o("vivaldi", ok=False))
+        self.assertIn("term", self.o("apps", "terminal", ok=True))
+        self.o("add", "tt", "terminal", ok=True)
+        self.opens("tt", "Terminal")
+        from justopen.names import NICKS
+        for kind, table in NICKS.items():
+            seen = [n for name, nicks in table.items() if not name.startswith(("IntelliJ", "Grok", "Devin")) for n in nicks]
+            self.assertEqual(len(seen), len(set(seen)), f"two {kind}s share a nickname")
+
+    def test_remembered_choice(self):
+        d = self.folder("alpha-one")
+        self.config.mkdir(parents=True)
+        (self.config / "learned.json").write_text(json.dumps({"qqz": ["folder", "alpha-one", str(d)]}))
+        self.opens("qqz", "alpha-one")
+        self.assertIn("alpha-one", self.o("list", ok=True))
+        self.o("rm", "qqz", ok=True)
+        self.o("-n", "qqz", ok=False)
 
     def test_scripts_are_shown_not_run(self):
         d = self.folder("x", hello__command="echo hi")
@@ -213,6 +271,15 @@ class Framework(Base):
         framework.edit_rc(rc, "")
         self.assertEqual(rc.read_text().strip(), "export MINE=1")
 
+    def test_block_from_when_it_was_called_just_o(self):
+        rc = self.home / ".zshrc"
+        rc.write_text("mine=1\n# >>> just-o >>>\nif [ -r /old ]; then source /old; fi\n# <<< just-o <<<\nmore=2\n")
+        self.o("setup", "zsh", ok=True)
+        text = rc.read_text()
+        self.assertNotIn(">>> just-o", text)
+        self.assertEqual(text.count(">>> justopen >>>"), 1)
+        self.assertTrue("mine=1" in text and "more=2" in text)
+
     def test_fresh_shell(self):
         self.o("setup", ok=True)
         out, err = self.zsh('whence -w o gs; print -r -- "$PROMPT"; print "${functions[compdef]:+comp}"')
@@ -284,10 +351,10 @@ class Framework(Base):
 
     def test_installed_by_homebrew_or_npm(self):
         ignore = shutil.ignore_patterns(".git", "__pycache__", ".installed")
-        cellar = self.home / "brew/Cellar/just-o/1.0.0/libexec"
+        cellar = self.home / "brew/Cellar/justopen/1.0.0/libexec"
         shutil.copytree(ROOT, cellar, ignore=ignore)
         (self.home / "brew/opt").mkdir()
-        (self.home / "brew/opt/just-o").symlink_to(cellar.parent)
+        (self.home / "brew/opt/justopen").symlink_to(cellar.parent)
         modules = self.home / "lib/node_modules/justopen"
         shutil.copytree(ROOT, modules, ignore=ignore)
         npm = self.bin / "npm"
@@ -300,11 +367,11 @@ class Framework(Base):
         self.assertIn("(brew)", run(cellar, "version"))
         run(cellar, "setup")
         rc = (self.home / ".zshrc").read_text()
-        self.assertIn("brew/opt/just-o/libexec/shell/o.zsh", rc)  # still right after an upgrade
+        self.assertIn("brew/opt/justopen/libexec/shell/o.zsh", rc)  # still right after an upgrade
         self.assertNotIn("Cellar", rc)
-        self.assertIn("brew/opt/just-o", self.zsh("print $O_HOME")[0])
+        self.assertIn("brew/opt/justopen", self.zsh("print $O_HOME")[0])
         run(cellar, "update")
-        self.assertIn("brew upgrade just-o", self.called())
+        self.assertIn("brew upgrade justopen", self.called())
         self.assertIn("(npm)", run(modules, "version"))
         run(modules, "update")
         self.assertIn("npm install -g justopen@latest", self.called())
@@ -329,7 +396,7 @@ class Framework(Base):
         self.assertIn("plugin", r.stdout)
 
     def test_install_and_update(self):
-        origin, dest = self.home / "origin", self.home / ".just-o"
+        origin, dest = self.home / "origin", self.home / ".justopen"
         shutil.copytree(ROOT, origin, ignore=shutil.ignore_patterns(".git", "__pycache__", ".installed"))
         self.git(origin, "init", "-q", "-b", "main")
         self.git(origin, "add", "-A"); self.git(origin, "commit", "-qm", "one")
@@ -355,11 +422,11 @@ class Framework(Base):
 
 
 class Picker(Base):
-    def keys(self, *keys):
+    def keys(self, *keys, args=("-n",)):
         pid, fd = pty.fork()
         if pid == 0:
             os.chdir(self.home)
-            os.execve(str(ROOT / "bin/o"), ["o", "-n"], self.env)
+            os.execve(str(ROOT / "bin/o"), ["o", *args], self.env)
         text = b""
 
         def read(secs):
@@ -382,8 +449,57 @@ class Picker(Base):
     def test_type_and_enter(self):
         self.assertIn("would open: Calculator", self.keys(b"calculator", b"\r"))
 
+    def test_a_pick_is_remembered(self):
+        far = self.home / "Library" / "qqz-plans"  # only Spotlight finds this one
+        far.mkdir(parents=True)
+        (self.bin / "mdfind").write_text(f'#!/bin/sh\necho "{far}"\n')
+        self.assertIn("remembered: o qqz", self.keys(b"\r", args=("qqz",)))
+        (self.bin / "mdfind").write_text("#!/bin/sh\n")
+        self.assertIn("qqz-plans", self.o("-n", "qqz", ok=True))
+
     def test_escape_opens_nothing(self):
         self.assertNotIn("would", self.keys(b"calc", b"\x1b"))
+
+
+class Keys(Base):
+    """Real key presses in a real terminal: what people coming from Oh My Zsh expect."""
+    def press(self, shell, *keys):
+        self.o("setup", shell, ok=True)
+        history = self.home / f".{shell}_history"  # where macOS keeps it, whatever HISTFILE says
+        history.write_text("export ONE=1\nls\nexport TWO=2\npwd\n")
+        pid, fd = pty.fork()
+        if pid == 0:
+            os.chdir(self.home)
+            os.execve(f"/bin/{shell}", [shell, "-il"], self.env)
+        text = b""
+
+        def read(secs):
+            nonlocal text
+            end = time.time() + secs
+            while time.time() < end:
+                if select.select([fd], [], [], 0.05)[0]:
+                    try:
+                        text += os.read(fd, 65536)
+                    except OSError:
+                        return
+        read(3)
+        for k in (*keys, b"exit\r"):
+            os.write(fd, k)
+            read(0.6)
+        os.close(fd)
+        os.waitpid(pid, 0)
+        return text.decode(errors="replace")
+
+    def test_up_searches_history_for_what_was_typed(self):
+        for shell, up in (("zsh", b"\x1bOA"), ("bash", b"\x1b[A")):
+            self.assertIn("got-2", self.press(shell, b"export", up, b"\x05; echo got-$TWO\r"), shell)
+            self.assertIn("got-1", self.press(shell, b"export", up, up, b"\x05; echo got-$ONE\r"), shell)
+
+    def test_folder_shortcuts(self):
+        (self.home / "projects/alpha").mkdir(parents=True)
+        out = self.press("zsh", b"cd PROJ\t\r", b"alpha\r", b"1\r", b"echo in-${PWD##*/}\r", b"take a/b\r", b"echo in-${PWD##*/}\r")
+        self.assertIn("in-projects", out)
+        self.assertIn("in-b", out)
 
 
 if __name__ == "__main__":

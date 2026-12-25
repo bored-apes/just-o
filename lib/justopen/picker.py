@@ -35,8 +35,8 @@ def picker(items, usage, query="", keep_order=False):
                 put(i + 2, 0, "❯ " if on else "  ", curses.color_pair(1))
                 put(i + 2, 2, f"{kind:<10}", curses.A_DIM)
                 put(i + 2, 12, name, curses.A_BOLD | curses.color_pair(1) if on else 0)
-                if kind in ("file", "folder", "shortcut", "workspace", "command"):
-                    where = target if kind in ("shortcut", "command") else os.path.dirname(target)
+                if kind in ("file", "folder", "shortcut", "workspace", "command", "site"):
+                    where = target if kind in ("shortcut", "command", "site") else os.path.dirname(target)
                     put(i + 2, 14 + len(name), where.replace(str(HOME), "~", 1), curses.A_DIM)
             put(h - 1, 0, "type to filter   ↑↓ move   enter open   esc quit", curses.A_DIM)
             put(0, 0, "o ❯ " + query, curses.A_BOLD)

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>just-o: open anything on your Mac from the terminal</title>
+<title>justopen: open anything on your Mac from the terminal</title>
 <meta name="description" content="Type o and a few letters to open any app, file, site or project on your Mac. Free and open source. Works on top of Oh My Zsh.">
-<link rel="canonical" href="https://bored-apes.github.io/just-o/">
-<meta property="og:title" content="just-o">
+<link rel="canonical" href="https://bored-apes.github.io/justopen/">
+<meta property="og:title" content="justopen">
 <meta property="og:description" content="Type o and a few letters. Your Mac opens it.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://bored-apes.github.io/just-o/">
+<meta property="og:url" content="https://bored-apes.github.io/justopen/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23e4002b' stroke-width='8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,7 +87,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}footer 
 </style>
 </head>
 <body>
-<nav aria-label="Main"><b><a href="#top">just-o</a></b><a class="x" href="#can">What it does</a><a href="#install">Install</a><a href="https://github.com/bored-apes/just-o">GitHub</a></nav>
+<nav aria-label="Main"><b><a href="#top">justopen</a></b><a class="x" href="#can">What it does</a><a href="#install">Install</a><a href="https://github.com/bored-apes/justopen">GitHub</a></nav>
 
 <main id="top">
 <section class="band hero"><div class="wrap">
@@ -96,8 +96,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}footer 
     <p class="lead">Any app, file, website or whole project, from your terminal, in a few letters. Free and open source.</p>
     <div class="get" id="install">
       <div class="tabs" role="tablist" aria-label="Ways to install"></div>
-      <div class="cmd" role="tabpanel" id="panel"><pre tabindex="0"><code id="cmd">brew tap bored-apes/just-o https://github.com/bored-apes/just-o
-brew install bored-apes/just-o/just-o
+      <div class="cmd" role="tabpanel" id="panel"><pre tabindex="0"><code id="cmd">brew tap bored-apes/justopen https://github.com/bored-apes/justopen
+brew install bored-apes/justopen/justopen
 o setup</code></pre><button class="btn" id="copy">Copy</button></div>
       <p class="note">For macOS, with zsh or bash. Then open a new terminal window and type <code>o</code>.</p>
     </div>
@@ -116,9 +116,11 @@ o setup</code></pre><button class="btn" id="copy">Copy</button></div>
 <section class="band" id="can"><div class="wrap">
   <h2>What you type, and what happens</h2>
   <div class="times">
-    <div><code><i>o</i> vsc</code><span>Visual Studio Code opens. Initials and half words work.</span></div>
+    <div><code><i>o</i> vsc</code><span>Visual Studio Code opens. Initials, short names and half words work.</span></div>
+    <div><code><i>o</i> vsc shop</code><span>Your project opens in VS Code. Either order works.</span></div>
     <div><code><i>o</i> report.pdf in preview</code><span>That file opens in the app you name.</span></div>
-    <div><code><i>o</i> yt lofi beats</code><span>YouTube opens with your search. Add your own sites too.</span></div>
+    <div><code><i>o</i> youtube lofi beats</code><span>YouTube opens with your search. About 100 sites are built in.</span></div>
+    <div><code><i>o</i> gmail, teams, vsc</code><span>All three open at once.</span></div>
     <div><code><i>o</i> find invoice</code><span>Finds it by name, anywhere on this Mac.</span></div>
     <div><code><i>o</i> cd proj</code><span>Jumps to the folder. No path needed.</span></div>
     <div><code><i>o</i> kill 3000</code><span>Stops whatever is stuck on port 3000, after asking you.</span></div>
@@ -129,7 +131,7 @@ o setup</code></pre><button class="btn" id="copy">Copy</button></div>
 
 <section class="band red"><div class="wrap">
   <div><h2>One word starts your whole project</h2>
-  <p>Run <code>o start shop</code> once. just-o works out how the project runs. From then on, its name is enough.</p></div>
+  <p>Run <code>o start shop</code> once. justopen works out how the project runs. From then on, its name is enough.</p></div>
   <div class="lane">
     <div class="say"><span>❯</span><span>o shop</span></div>
     <div><svg viewBox="0 0 34 34" fill="none" stroke="#e4002b" stroke-width="4"><path d="M12 8 4 17l8 9M22 8l8 9-8 9"/></svg><span>Your editor opens the folder<small>Cursor, VS Code, Zed or Sublime Text</small></span></div>
@@ -144,8 +146,8 @@ o setup</code></pre><button class="btn" id="copy">Copy</button></div>
     <p class="note">Four of the eight themes. See them all with <code>o theme preview</code>.</p></div>
   <div><h2>Keep your Oh My Zsh</h2>
     <div class="stack">
-      <div><h3>Already using it?</h3><p>just-o sees it, leaves your theme and plugins alone, and adds itself on top.</p></div>
-      <div><h3>Not using it?</h3><p>just-o sets up the shell for you: better completion, shared history, prompt themes and plugins.</p></div>
+      <div><h3>Already using it?</h3><p>justopen sees it, leaves your theme and plugins alone, and adds itself on top.</p></div>
+      <div><h3>Not using it?</h3><p>justopen sets up the shell for you: better completion, shared history, prompt themes and plugins.</p></div>
       <div><h3>Want its plugins?</h3><p>Load them by name: <code>o plugin enable omz/docker</code>. Themes too: <code>o theme set omz/agnoster</code>.</p></div>
       <div><h3>Need something else?</h3><p><code>o new deploy</code> makes your own command. <code>o plugin add owner/name</code> brings in any zsh plugin from GitHub.</p></div>
     </div></div>
@@ -162,7 +164,7 @@ o setup</code></pre><button class="btn" id="copy">Copy</button></div>
 </div></section>
 </main>
 
-<footer class="band" style="padding-block:28px"><div class="wrap"><p>just-o is MIT licensed. Not affiliated with Oh My Zsh.</p><a href="https://github.com/bored-apes/just-o#readme">Guide</a><a href="https://github.com/bored-apes/just-o/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/bored-apes/just-o/issues">Report a problem</a></div></footer>
+<footer class="band" style="padding-block:28px"><div class="wrap"><p>justopen is MIT licensed. Not affiliated with Oh My Zsh.</p><a href="https://github.com/bored-apes/justopen#readme">Guide</a><a href="https://github.com/bored-apes/justopen/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/bored-apes/justopen/issues">Report a problem</a></div></footer>
 
 <script>
 {
@@ -170,7 +172,7 @@ const $=id=>document.getElementById(id);
 const ways={
   Homebrew:$('cmd').textContent,
   npm:'npm install -g justopen\no setup',
-  curl:'sh -c "$(curl -fsSL https://raw.githubusercontent.com/bored-apes/just-o/main/tools/install.sh)"'};
+  curl:'sh -c "$(curl -fsSL https://raw.githubusercontent.com/bored-apes/justopen/main/tools/install.sh)"'};
 const tabs=document.querySelector('.tabs');
 const pick=name=>{$('cmd').textContent=ways[name];$('copy').textContent='Copy';for(const b of tabs.children){const on=b.textContent===name;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1}};
 for(const name of Object.keys(ways)){const b=document.createElement('button');b.textContent=name;b.setAttribute('role','tab');b.setAttribute('aria-controls','panel');b.onclick=()=>pick(name);tabs.append(b)}
@@ -179,7 +181,7 @@ pick('Homebrew');
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('cmd'));$('copy').textContent='Press ⌘C'}};
 
 // the demo: the same matching idea as the real command, on sample data
-const items=[['workspace','shop','starts the editor, server and tabs for shop'],['app','Visual Studio Code'],['app','Safari'],['app','Spotify'],['app','System Settings'],['app','Calendar'],['app','Notes'],['folder','portfolio','opens ~/Projects/portfolio'],['folder','Downloads','opens ~/Downloads'],['file','invoice-march.pdf','opens ~/Documents/invoice-march.pdf'],['file','holiday-photos.zip','opens ~/Downloads/holiday-photos.zip'],['shortcut','yt','opens YouTube'],['shortcut','gmail','opens Gmail'],['command','battery','78%, discharging'],['command','dark','switches between light and dark mode'],['command','ports','lists what is listening on each port']];
+const items=[['workspace','shop','starts the editor, server and tabs for shop'],['app','Visual Studio Code'],['app','Safari'],['app','Spotify'],['app','System Settings'],['app','Calendar'],['app','Notes'],['folder','portfolio','opens ~/Projects/portfolio'],['folder','Downloads','opens ~/Downloads'],['file','invoice-march.pdf','opens ~/Documents/invoice-march.pdf'],['file','holiday-photos.zip','opens ~/Downloads/holiday-photos.zip'],['site','YouTube','opens YouTube'],['site','Gmail','opens Gmail'],['command','battery','78%, discharging'],['command','dark','switches between light and dark mode'],['command','ports','lists what is listening on each port']];
 const score=(q,n)=>{n=n.toLowerCase();const w=n.split(/[\s._-]+/);if(n===q)return 100;if(n.startsWith(q))return 85;if(w.includes(q))return 80;if(q.length>1&&q===w.map(x=>x[0]).join(''))return 75;if(w.some(x=>x.startsWith(q)))return 70;if(n.includes(q))return 55;let i=0;for(const c of n)if(c===q[i])i++;return q.length>2&&i===q.length?20:0};
 let sel=0,hits=[];
 const draw=()=>{const q=$('q').value.trim().toLowerCase();

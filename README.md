@@ -1,20 +1,26 @@
-# just-o
+# justopen
 
-[Website](https://bored-apes.github.io/just-o/) · [Changelog](CHANGELOG.md)
+[Website](https://bored-apes.github.io/justopen/) · [Changelog](CHANGELOG.md)
 
 Type just `o` and a few letters. Your Mac does the rest.
 
 ```
 o                       live picker: type to filter, arrows, Enter
-o vsc                   open Visual Studio Code
-o report.pdf in preview open a file with a certain app
-o github.com            open a website       o 3000   open localhost:3000
-o yt lofi beats         search YouTube
+o vsc                   open an app by its name, short name or initials
+o vsc portfolio         open a project in that app; `o portfolio in vsc` works too
+o youtube               open a website by name; about 100 are built in
+o youtube lofi beats    search it
+o safari gmail          open a page in a certain browser
+o gmail, teams, vsc     open several things at once
+o github.com            any address works     o 3000   open localhost:3000
 o portfolio             open a project: editor + dev server + browser tabs
 o find invoice          find a file anywhere on this Mac
 o kill 3000             stop whatever is on port 3000
 o cd proj               jump to a folder by part of its name
 ```
+
+Small typos are fine (`o yutube`), and when you pick something from the list, o remembers it for next time.
+`o apps` and `o sites` show every name you can use.
 
 `o help` lists everything. `o -n <anything>` shows what would happen without doing it.
 
@@ -25,8 +31,8 @@ macOS, with zsh or bash. Pick one:
 **Homebrew**
 
 ```sh
-brew tap bored-apes/just-o https://github.com/bored-apes/just-o
-brew install bored-apes/just-o/just-o
+brew tap bored-apes/justopen https://github.com/bored-apes/justopen
+brew install bored-apes/justopen/justopen
 o setup
 ```
 
@@ -40,7 +46,7 @@ o setup
 **Neither**
 
 ```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/bored-apes/just-o/main/tools/install.sh)"
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/bored-apes/justopen/main/tools/install.sh)"
 ```
 
 Then open a new terminal window and type `o`. `o setup` adds three lines to your `.zshrc` (or `.bash_profile`), after
@@ -57,7 +63,8 @@ saving a backup. `o update` updates it, whichever way you installed it.
 | `o plugin add zsh-users/zsh-autosuggestions` | add a plugin from GitHub |
 | `o theme preview` | see the themes; `o theme set neon` picks one |
 | `o theme set omz/agnoster` | use an Oh My Zsh theme |
-| `o add npm "https://www.npmjs.com/search?q={q}"` | make a search shortcut: `o npm react` |
+| `o add docs "https://docs.example.com/search?q={q}"` | make a search shortcut: `o docs login` |
+| `o add e "sublime text"` | give an app your own short name: `o e portfolio` |
 | `o start <project>` | set up a workspace; after that, just `o <project>` |
 | `o new deploy` | write your own command: `o deploy` |
 | `o update auto` | keep o up to date by itself |
