@@ -162,7 +162,7 @@ if (( ! _o_companion )); then
 
   # d lists the folders you were in; 1 to 9 go back to one of them
   d() { if [[ -n $1 ]]; then dirs "$@"; else dirs -v | head -n 10; fi }
-  for _o_f in {1..9}; do alias $_o_f="cd +$_o_f"; done
+  for _o_f in {1..9}; do alias $_o_f="cd -$_o_f"; done   # - because of pushd_minus
   # take makes a folder and enters it; with a link it clones or unpacks it first
   mkcd() { command mkdir -p -- "$@" && cd -- "${@[-1]}" }
   take() {

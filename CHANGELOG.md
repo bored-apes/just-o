@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed: `1` to `9` went to the wrong folder once you had visited more than two
+
 ## 1.1.0
 
 - One name everywhere: just-o is now **justopen** on GitHub, Homebrew, npm and the website. The command is still `o`

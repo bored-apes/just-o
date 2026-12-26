@@ -497,7 +497,7 @@ class Keys(Base):
 
     def test_folder_shortcuts(self):
         (self.home / "projects/alpha").mkdir(parents=True)
-        out = self.press("zsh", b"cd PROJ\t\r", b"alpha\r", b"1\r", b"echo in-${PWD##*/}\r", b"take a/b\r", b"echo in-${PWD##*/}\r")
+        out = self.press("zsh", b"cd PROJ\t\r", b"alpha\r", b"/usr\r", b"2\r", b"echo in-${PWD##*/}\r", b"take a/b\r", b"echo in-${PWD##*/}\r")
         self.assertIn("in-projects", out)
         self.assertIn("in-b", out)
 
